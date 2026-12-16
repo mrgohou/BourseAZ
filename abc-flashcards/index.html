@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mon ABC</title>
+<meta name="claude:search" content="Jeu d'apprentissage de l'alphabet pour les tout-petits, en français, anglais ou espagnol. L'enfant touche une lettre, entend son nom, puis la carte se retourne sur trois ou quatre mots simples illustrés. Cartes qui se retournent sur fond bleu ciel, étoiles à gagner, tutoriel et réglage du volume. Flashcards ABC façon Montessori.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#cdeaf8,#0e1f3d);--ink:light-dark(#15284f,#eaf2ff);--mute:light-dark(#4a5f86,#a9bde0);
+--tile:light-dark(#ffffff,#1a3060);--soft:light-dark(#e6f5fd,#16294f);
+--blue:#2c5fd6;--teal:#0d949b;--lav:#6a5ae0;--star:#ffc532;
+--vow:light-dark(#2c5fd6,#7ea6ff);--con:light-dark(#d9466c,#ff8aa8);
+--cv:#2c5fd6;--cc:#d9466c;--cink:#15284f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 Fredoka,"Nunito","Trebuchet MS",system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none;
+background-image:radial-gradient(60px 40px at 12% 18%,light-dark(#ffffffaa,#ffffff10) 60%,transparent 62%),radial-gradient(90px 50px at 88% 10%,light-dark(#ffffffaa,#ffffff10) 60%,transparent 62%),radial-gradient(70px 40px at 80% 92%,light-dark(#ffffff88,#ffffff0c) 60%,transparent 62%);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--star);outline-offset:3px}
+.screen{display:none;min-height:100svh;padding:76px 16px 24px}
+.screen.on{display:flex;flex-direction:column;align-items:center}
+#setup{padding-top:28px;justify-content:center;gap:22px}
+
+/* top bar */
+#top{position:fixed;inset:0 0 auto;z-index:5;display:none;align-items:center;gap:8px;padding:10px 14px;max-width:1240px;margin:auto}
+#top.on{display:flex}
+#left{flex:1;display:flex;align-items:center;gap:10px}
+.rb{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--tile);box-shadow:0 3px 0 light-dark(#9fcbe3,#07132a)}
+.rb svg{width:26px;height:26px}
+.rb:active{transform:translateY(2px);box-shadow:0 1px 0 light-dark(#9fcbe3,#07132a)}
+.vol{display:flex;align-items:center;gap:4px;background:var(--tile);border-radius:18px;padding:4px;box-shadow:0 3px 0 light-dark(#9fcbe3,#07132a)}
+.vol button{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:26px;font-weight:700;color:var(--blue)}
+.vol button:active{background:var(--soft)}
+.vol svg{width:26px;height:26px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:26px;padding:0 4px}
+.bars i{width:6px;border-radius:3px;background:light-dark(#d4e3f3,#2a4478)}
+.bars i.f{background:var(--teal)}
+#gear{position:relative}
+#gear .ring{position:absolute;inset:-3px;border-radius:18px;border:3px solid var(--teal);clip-path:inset(100% 0 0 0);transition:clip-path 0s}
+#gear.hold .ring{clip-path:inset(0 0 0 0);transition:clip-path .9s linear}
+#tip{position:fixed;top:66px;right:14px;z-index:6;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+#tip.on{opacity:1}
+
+/* setup */
+.logo{display:flex;gap:6px;font-weight:700;font-size:clamp(64px,16vw,112px);line-height:1}
+.logo span{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+.logo span:nth-child(2){animation-delay:.3s}.logo span:nth-child(3){animation-delay:.6s}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0;text-align:center;font-weight:600}
+.sub{margin:-10px 0 0;color:var(--mute);text-align:center}
+.panel{width:min(100%,460px);background:var(--tile);border-radius:28px;padding:22px;display:grid;gap:14px;box-shadow:0 8px 0 light-dark(#a9d3ea,#07132a)}
+.lab{font-size:16px;color:var(--mute)}
+.langs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lg{border-radius:20px;padding:12px 6px;background:var(--soft);display:grid;justify-items:center;gap:4px;border:3px solid transparent;font-size:16px}
+.lg b{font-size:34px;line-height:1}
+.lg[aria-pressed=true]{border-color:var(--blue);background:light-dark(#dbe7ff,#22407e)}
+input{font:inherit;font-size:22px;width:100%;padding:14px 16px;border-radius:18px;border:3px solid light-dark(#cfe1f2,#2a4478);background:var(--soft);color:var(--ink)}
+input:focus{border-color:var(--teal);outline:none}
+.cta{min-height:64px;border-radius:22px;background:var(--teal);color:#fff;font-size:24px;font-weight:600;box-shadow:0 6px 0 #08676c;padding:0 28px}
+.cta:active{transform:translateY(4px);box-shadow:0 2px 0 #08676c}
+.cta.blue{background:var(--blue);box-shadow:0 6px 0 #1b3f97}
+.cta.ghost{background:var(--soft);color:var(--ink);box-shadow:0 6px 0 light-dark(#b9d6ea,#07132a)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* board */
+#board{gap:14px}
+.hi{font-size:clamp(24px,5vw,36px);font-weight:600;margin:0;text-align:center}
+.prog{display:flex;align-items:center;gap:10px;width:min(100%,520px)}
+.prog .track{flex:1;height:16px;border-radius:9px;background:var(--tile);overflow:hidden}
+.prog .fill{height:100%;background:var(--star);border-radius:9px;transition:width .6s}
+.prog b{font-size:20px;display:flex;align-items:center;gap:4px}
+.star{width:26px;height:26px;fill:var(--star)}
+#grid{width:min(100%,1000px);display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:12px;padding-bottom:20px}
+.tile{position:relative;aspect-ratio:1;border-radius:24px;background:var(--tile);font-size:clamp(44px,9vw,60px);font-weight:600;display:grid;place-items:center;box-shadow:0 6px 0 light-dark(#a9d3ea,#07132a);transition:transform .15s}
+.tile:active{transform:translateY(4px) scale(.97);box-shadow:0 2px 0 light-dark(#a9d3ea,#07132a)}
+.tile.v{color:var(--vow)}.tile.c{color:var(--con)}
+.tile.d{background:light-dark(#fff6d6,#3a3a24)}
+.tile .star{position:absolute;top:6px;right:6px;width:24px;height:24px}
+.tile.nx{animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.06);box-shadow:0 6px 0 light-dark(#a9d3ea,#07132a),0 0 0 6px var(--teal)}}
+
+/* card view */
+#cardv{gap:14px;justify-content:center;padding-top:72px}
+.dots{display:flex;gap:8px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--tile);transition:.3s}
+.dots i.f{background:var(--teal);transform:scale(1.15)}
+.stage{display:flex;align-items:center;gap:8px;width:100%;justify-content:center}
+.nav{width:52px;height:52px;border-radius:50%;background:var(--tile);display:grid;place-items:center;flex:none;opacity:.8;box-shadow:0 3px 0 light-dark(#9fcbe3,#07132a)}
+.nav svg{width:28px;height:28px}
+.card{width:min(74vw,420px,54svh);aspect-ratio:3/4;perspective:1400px;cursor:pointer;position:relative;outline:none}
+.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:36px;background:#fff;color:var(--cink);display:grid;place-items:center;align-content:center;gap:4%;box-shadow:0 12px 0 light-dark(#9cc9e2,#050d1f),0 20px 40px #0b2a5022;border:8px solid #fff;overflow:hidden;padding:6%}
+.face.b{transform:rotateY(180deg)}
+.face.v{border-color:#dbe6ff}.face.c{border-color:#ffdbe5}
+.big{display:flex;align-items:baseline;gap:.12em;font-weight:600;line-height:1}
+.big .up{font-size:min(44vw,250px,33svh)}
+.big .lo{font-size:min(24vw,130px,17svh);opacity:.85}
+.face.v .big{color:var(--cv)}.face.c .big{color:var(--cc)}
+.emo{font-size:min(36vw,200px,26svh);line-height:1.1;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both .25s}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.word{font-size:min(11vw,58px,7.5svh);font-weight:600;letter-spacing:.02em;text-align:center;line-height:1.05}
+.word em{font-style:normal;color:var(--hl)}
+.chip{position:absolute;top:14px;left:14px;font-size:24px;font-weight:600;padding:4px 12px;border-radius:14px;color:#fff;background:var(--hl)}
+.pulse{animation:pulse .5s}
+@keyframes pulse{40%{transform:scale(1.12)}}
+.waves{position:absolute;inset:0;pointer-events:none;border-radius:36px}
+.waves.on{animation:ring .8s ease-out}
+@keyframes ring{from{box-shadow:0 0 0 0 #0d949b88}to{box-shadow:0 0 0 36px #0d949b00}}
+.under{display:flex;align-items:center;gap:14px;min-height:64px}
+#rep{display:flex;align-items:center;gap:8px;height:56px;padding:0 20px 0 14px;border-radius:20px;background:var(--lav);color:#fff;font-weight:600;box-shadow:0 5px 0 #4436a8}
+#rep:active{transform:translateY(3px);box-shadow:0 2px 0 #4436a8}
+#rep svg{width:28px;height:28px}
+.hand{font-size:34px;animation:tap 1.4s ease-in-out infinite;display:inline-block}
+@keyframes tap{50%{transform:translateY(-10px)}}
+#hint{display:flex;align-items:center;gap:6px;color:var(--mute)}
+
+/* overlays */
+.ov{position:fixed;inset:0;z-index:10;display:none;place-items:center;padding:16px;background:light-dark(#0e2a5566,#000a)}
+.ov.on{display:grid}
+.box{width:min(100%,460px);background:var(--tile);border-radius:30px;padding:24px;display:grid;gap:16px;justify-items:center;text-align:center;box-shadow:0 10px 0 light-dark(#a9d3ea,#07132a);animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+.box p{margin:0;font-size:22px;line-height:1.3}
+.ill{height:170px;width:100%;display:grid;place-items:center;background:var(--soft);border-radius:22px;position:relative;overflow:hidden}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.mini{display:grid;grid-template-columns:repeat(3,54px);gap:8px;position:relative}
+.mini i{height:54px;border-radius:14px;background:var(--tile);display:grid;place-items:center;font-style:normal;font-size:28px;font-weight:600;color:var(--con)}
+.mini i:nth-child(1),.mini i:nth-child(5){color:var(--vow)}
+.mini .hand{position:absolute;left:24px;top:30px}
+.mc{width:96px;height:128px;border-radius:18px;background:#fff;display:grid;place-items:center;font-size:66px;font-weight:600;color:var(--cv);box-shadow:0 6px 0 #9cc9e2}
+.mc.fl{animation:fl 2.6s ease-in-out infinite}
+@keyframes fl{0%,35%{transform:rotateY(0)}50%,85%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+.snd{font-size:40px;color:var(--teal);font-weight:700;animation:pulse 1.2s infinite}
+.stars{display:flex;gap:6px}.stars .star{width:44px;height:44px;animation:pop .5s both}
+.stars .star:nth-child(2){animation-delay:.25s}.stars .star:nth-child(3){animation-delay:.5s}
+.tdots{display:flex;gap:8px}.tdots i{width:12px;height:12px;border-radius:50%;background:var(--soft)}.tdots i.f{background:var(--blue)}
+.btns{display:flex;gap:12px;width:100%}.btns>*{flex:1}
+.list{display:grid;gap:12px;width:100%}
+.fin h2{font-size:40px;margin:0;line-height:1.05}
+
+/* fx */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+#fx svg{position:absolute;width:34px;height:34px;animation:burst 1.6s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes burst{0%{transform:translate(0,0) scale(.2) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1) rotate(var(--r));opacity:0}}
+
+@media(max-height:620px){.screen{padding-top:68px}.card{width:min(70vw,420px,50svh)}}
+@media(max-width:420px){.nav{width:40px;height:40px}}@media(max-width:350px){.vol .bars{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div id="left"></div>
+  <div class="vol" aria-label="Volume">
+    <button id="mute" aria-label="Son"></button>
+    <button id="vdown" aria-label="Moins fort">−</button>
+    <div class="bars" id="bars"></div>
+    <button id="vup" aria-label="Plus fort">+</button>
+  </div>
+  <button class="rb" id="gear" aria-label="Réglages parent"><span class="ring"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+</header>
+<div id="tip"></div>
+
+<main>
+<section class="screen on" id="setup">
+  <div class="logo" aria-hidden="true"><span style="color:#2c5fd6">A</span><span style="color:#d9466c">B</span><span style="color:#0d949b">C</span></div>
+  <h1 id="sTitle">Mon ABC</h1>
+  <p class="sub" id="sSub">Les lettres en jouant</p>
+  <div class="panel">
+    <div class="lab" id="sLang">Choisis la langue</div>
+    <div class="langs" id="langs"></div>
+    <label class="lab" for="name" id="sName">Prénom de l'enfant</label>
+    <input id="name" maxlength="20" autocomplete="off" placeholder="Awa">
+    <button class="cta" id="go">C'est parti !</button>
+  </div>
+</section>
+
+<section class="screen" id="board">
+  <p class="hi" id="hi"></p>
+  <div class="prog"><div class="track"><div class="fill" id="pfill"></div></div><b id="pnum"></b></div>
+  <div id="grid"></div>
+</section>
+
+<section class="screen" id="cardv">
+  <div class="dots" id="dots"></div>
+  <div class="stage">
+    <button class="nav" id="prev" aria-label="Lettre précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="card" id="card" role="button" tabindex="0" aria-label="Carte">
+      <div class="inner" id="inner"><div class="face f" id="ff"></div><div class="face b" id="fb"></div></div>
+      <div class="waves" id="waves"></div>
+    </div>
+    <button class="nav" id="next" aria-label="Lettre suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="under">
+    <button id="rep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg><span id="repT">Répéter</span></button>
+    <span id="hint"><span class="hand">👆</span><span id="hintT"></span></span>
+  </div>
+</section>
+</main>
+
+<div class="ov" id="tuto"><div class="box">
+  <div class="ill" id="tIll"></div>
+  <p id="tText"></p>
+  <div class="tdots" id="tDots"></div>
+  <div class="btns"><button class="cta ghost" id="tSkip"></button><button class="cta blue" id="tNext"></button></div>
+</div></div>
+
+<div class="ov" id="parent"><div class="box">
+  <p id="pTitle"></p>
+  <div class="list">
+    <button class="cta blue" id="pLang"></button>
+    <button class="cta" id="pTuto"></button>
+    <button class="cta ghost" id="pReset"></button>
+    <button class="cta ghost" id="pClose"></button>
+  </div>
+</div></div>
+
+<div class="ov fin" id="fin"><div class="box">
+  <div class="stars"><svg class="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg></div>
+  <h2 id="fTitle"></h2>
+  <p id="fText"></p>
+  <div class="btns"><button class="cta ghost" id="fBoard"></button><button class="cta" id="fAgain"></button></div>
+</div></div>
+
+<div id="fx"></div>
+
+<script>
+{
+const STAR='<svg class="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+const SPK_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7"/></svg>';
+const SPK_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+const HOME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>';
+
+/* ---------- Contenu : mots courts, concrets, faciles à dire à 2 ans ---------- */
+const DATA={
+fr:{flag:'🇫🇷',label:'Français',tts:'fr-FR',vowels:'AEIOUY',
+names:'a,bé,cé,dé,eu,èfe,gé,ache,i,ji,ka,èle,ème,ène,o,pé,ku,ère,èsse,té,u,vé,double vé,iks,i grec,zèd',
+words:`A|ananas 🍍|araignée 🕷️|avion ✈️|abeille 🐝
+B|ballon 🎈|banane 🍌|bébé 👶|bateau ⛵
+C|chat 🐱|canard 🦆|cœur ❤️|camion 🚚
+D|dauphin 🐬|dent 🦷|doigt ☝️|dinosaure 🦕
+E|éléphant 🐘|étoile ⭐|escargot 🐌|eau 💧
+F|fleur 🌸|fraise 🍓|feu 🔥|fusée 🚀
+G|gâteau 🎂|girafe 🦒|glace 🍦|gorille 🦍
+H|hibou 🦉|hérisson 🦔|hélicoptère 🚁|hippopotame 🦛
+I|île 🏝️|iguane 🦎|insecte 🐞
+J|jus 🧃|jouet 🧸|jaune 🟡|jeu 🎲
+K|kiwi 🥝|koala 🐨|kangourou 🦘|karaté 🥋
+L|lion 🦁|lune 🌙|lait 🥛|lapin 🐰
+M|maison 🏠|mouton 🐑|main ✋|moto 🏍️
+N|nez 👃|nuage ☁️|nid 🪺|neige ❄️
+O|oiseau 🐦|orange 🍊|œuf 🥚|ours 🐻
+P|pomme 🍎|poisson 🐟|poule 🐔|papillon 🦋
+Q|quatre 4️⃣|quille 🎳|quiche 🥧
+R|robot 🤖|renard 🦊|rose 🌹|raisin 🍇
+S|soleil ☀️|serpent 🐍|singe 🐒|sapin 🎄
+T|tortue 🐢|train 🚂|tomate 🍅|tigre 🐯
+U|un 1️⃣|usine 🏭|univers 🌌
+V|vache 🐄|voiture 🚗|vélo 🚲|violon 🎻
+W|wagon 🚃|wapiti 🦌|kiwi 🥝
+X|taxi 🚕|saxophone 🎷|boxe 🥊
+Y|yoyo 🪀|yeux 👀|yaourt 🥣|yack 🐃
+Z|zèbre 🦓|zéro 0️⃣|zoo 🦁|zigzag ⚡`,
+ui:{title:'Mon ABC',sub:'Les lettres en jouant',lang:'Choisis la langue',name:"Prénom de l'enfant",ph:'Awa',go:"C'est parti !",
+hi:'Bonjour {n} !',rep:'Répéter',h0:'Touche la carte',h1:'Touche encore',hEnd:'Bravo !',
+bravo:'Bravo {n} !',t:["Bonjour {n} ! Touche une lettre pour l'ouvrir.","Touche la carte : tu entends la lettre.","Touche encore : la carte se retourne et montre un mot.","Chaque lettre finie te donne une étoile. On joue ?"],
+skip:'Passer',next:'Suivant',play:'Jouer !',fT:'Bravo {n} !',fX:"Tu as découvert tout l'alphabet.",again:'Recommencer',board:'Les lettres',
+pT:'Espace parent',pLang:'Changer langue ou prénom',pTuto:'Revoir le tutoriel',pReset:'Effacer les étoiles',pClose:'Fermer',hold:'Maintiens appuyé pour ouvrir'}},
+en:{flag:'🇬🇧',label:'English',tts:'en-US',vowels:'AEIOU',
+names:'A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,double you,X,Y,zee',
+words:`A|apple 🍎|ant 🐜|airplane ✈️|alligator 🐊
+B|ball 🏀|banana 🍌|bee 🐝|baby 👶
+C|cat 🐱|car 🚗|cake 🎂|cow 🐄
+D|dog 🐶|duck 🦆|drum 🥁|door 🚪
+E|egg 🥚|elephant 🐘|ear 👂
+F|fish 🐟|frog 🐸|flower 🌸|fire 🔥
+G|goat 🐐|grapes 🍇|gift 🎁|guitar 🎸
+H|hat 🎩|horse 🐴|house 🏠|heart ❤️
+I|ice cream 🍦|insect 🐞|island 🏝️
+J|juice 🧃|jellyfish 🪼|jeans 👖
+K|kite 🪁|key 🔑|kiwi 🥝|koala 🐨
+L|lion 🦁|leaf 🍃|lemon 🍋|lamp 💡
+M|moon 🌙|milk 🥛|mouse 🐭|monkey 🐒
+N|nose 👃|nest 🪺|nut 🥜|night 🌃
+O|orange 🍊|owl 🦉|octopus 🐙|ox 🐂
+P|pig 🐷|pizza 🍕|panda 🐼|pear 🍐
+Q|queen 👸|question ❓|quiet 🤫
+R|rabbit 🐰|rain 🌧️|robot 🤖|rose 🌹
+S|sun ☀️|star ⭐|sock 🧦|snake 🐍
+T|tree 🌳|train 🚂|turtle 🐢|tiger 🐯
+U|umbrella ☂️|up ⬆️|unicorn 🦄
+V|van 🚐|violin 🎻|volcano 🌋|vase 🏺
+W|whale 🐳|water 💧|watch ⌚|worm 🪱
+X|box 📦|fox 🦊|x-ray 🩻
+Y|yo-yo 🪀|yellow 🟡|yak 🐃|yarn 🧶
+Z|zebra 🦓|zoo 🦁|zero 0️⃣|zipper 🤐`,
+ui:{title:'My ABC',sub:'Letters through play',lang:'Choose the language',name:"Child's first name",ph:'Awa',go:"Let's go!",
+hi:'Hello {n}!',rep:'Again',h0:'Tap the card',h1:'Tap again',hEnd:'Well done!',
+bravo:'Well done {n}!',t:["Hello {n}! Tap a letter to open it.","Tap the card to hear the letter.","Tap again: the card flips and shows a word.","Each letter you finish gives you a star. Let's play!"],
+skip:'Skip',next:'Next',play:'Play!',fT:'Well done {n}!',fX:'You discovered the whole alphabet.',again:'Play again',board:'Letters',
+pT:'Grown-ups corner',pLang:'Change language or name',pTuto:'Show the tutorial',pReset:'Clear the stars',pClose:'Close',hold:'Press and hold to open'}},
+es:{flag:'🇪🇸',label:'Español',tts:'es-ES',vowels:'AEIOU',
+names:'a,be,ce,de,e,efe,ge,hache,i,jota,ka,ele,eme,ene,eñe,o,pe,cu,erre,ese,te,u,uve,uve doble,equis,ye,zeta',
+words:`A|avión ✈️|abeja 🐝|árbol 🌳|agua 💧
+B|bebé 👶|barco ⛵|ballena 🐳|boca 👄
+C|casa 🏠|cama 🛏️|coche 🚗|conejo 🐰
+D|dedo ☝️|dado 🎲|delfín 🐬|diente 🦷
+E|elefante 🐘|estrella ⭐|erizo 🦔|escoba 🧹
+F|flor 🌸|foca 🦭|fresa 🍓|fuego 🔥
+G|gato 🐱|gallo 🐓|globo 🎈|galleta 🍪
+H|helado 🍦|huevo 🥚|hoja 🍃|hormiga 🐜
+I|isla 🏝️|iguana 🦎|imán 🧲|insecto 🐞
+J|jirafa 🦒|jugo 🧃|juguete 🧸|jabón 🧼
+K|kiwi 🥝|koala 🐨|kárate 🥋
+L|luna 🌙|león 🦁|leche 🥛|libro 📖
+M|mamá 👩|mano ✋|manzana 🍎|mono 🐒
+N|nube ☁️|nariz 👃|nido 🪺|naranja 🍊
+Ñ|ñu 🐃|niño 👦|piña 🍍|araña 🕷️
+O|oso 🐻|oveja 🐑|ojo 👁️|ola 🌊
+P|pato 🦆|perro 🐶|pez 🐟|pelota ⚽
+Q|queso 🧀|quince 1️⃣5️⃣|mosquito 🦟
+R|ratón 🐭|rana 🐸|rosa 🌹|reloj ⏰
+S|sol ☀️|silla 🪑|serpiente 🐍|sandía 🍉
+T|tortuga 🐢|tren 🚂|tomate 🍅|taza ☕
+U|uva 🍇|uno 1️⃣|uña 💅|unicornio 🦄
+V|vaca 🐄|vaso 🥛|ventana 🪟|violín 🎻
+W|wafle 🧇|wifi 📶|sándwich 🥪
+X|taxi 🚕|saxofón 🎷|xilófono 🎶
+Y|yoyo 🪀|yate 🛥️|yogur 🥣
+Z|zapato 👟|zorro 🦊|zanahoria 🥕`,
+ui:{title:'Mi ABC',sub:'Las letras jugando',lang:'Elige el idioma',name:'Nombre del niño o la niña',ph:'Awa',go:'¡Vamos!',
+hi:'¡Hola {n}!',rep:'Repetir',h0:'Toca la tarjeta',h1:'Toca otra vez',hEnd:'¡Muy bien!',
+bravo:'¡Muy bien {n}!',t:["¡Hola {n}! Toca una letra para abrirla.","Toca la tarjeta: escuchas la letra.","Toca otra vez: la tarjeta gira y muestra una palabra.","Cada letra terminada te da una estrella. ¿Jugamos?"],
+skip:'Saltar',next:'Siguiente',play:'¡Jugar!',fT:'¡Muy bien {n}!',fX:'Descubriste todo el abecedario.',again:'Otra vez',board:'Letras',
+pT:'Espacio para padres',pLang:'Cambiar idioma o nombre',pTuto:'Ver el tutorial',pReset:'Borrar las estrellas',pClose:'Cerrar',hold:'Mantén pulsado para abrir'}}
+};
+for(const k in DATA){const d=DATA[k],nm=d.names.split(',');
+  d.letters=d.words.trim().split('\n').map((ln,i)=>{const p=ln.split('|');return{L:p[0],say:nm[i]||p[0],v:d.vowels.includes(p[0]),
+    ex:p.slice(1).map(s=>{const j=s.lastIndexOf(' ');return{w:s.slice(0,j),e:s.slice(j+1)}})}})}
+
+/* ---------- état ---------- */
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const prof=store.get('abc-profile',{lang:'fr',name:'',vol:.8});
+const S={lang:prof.lang in DATA?prof.lang:'fr',name:prof.name||'',vol:prof.vol??.8,last:.8,cur:0,step:0,spoken:false,busy:false,rot:0,tuto:0};
+let done=new Set();
+const D=()=>DATA[S.lang],U=()=>D().ui,LET=()=>D().letters;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>s.replace('{n}',S.name).replace(/\s+([!?])/g,(m,p)=>S.lang==='fr'?' '+p:p).replace(/ ,/g,',');
+const key=()=>'abc-done:'+S.lang+':'+S.name.toLowerCase();
+const saveProf=()=>store.set('abc-profile',{lang:S.lang,name:S.name,vol:S.vol});
+const loadDone=()=>{done=new Set(store.get(key(),[]))};
+const saveDone=()=>store.set(key(),[...done]);
+
+/* ---------- son ---------- */
+let AC=null;
+function tone(f,t0,dur,type='sine',g=.25){if(!S.vol)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const o=AC.createOscillator(),G=AC.createGain(),t=AC.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);
+  G.gain.setValueAtTime(0,t);G.gain.linearRampToValueAtTime(g*S.vol,t+.02);G.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(G).connect(AC.destination);o.start(t);o.stop(t+dur+.05)}catch(e){}}
+const sfx={pop:()=>{tone(620,0,.15);tone(930,.06,.15)},flip:()=>{tone(440,0,.12,'triangle',.18);tone(660,.08,.14,'triangle',.18)},
+  win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.35,'triangle',.22)),tick:()=>tone(880,0,.08,'sine',.12)};
+let voices=[];const lv=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};lv();try{speechSynthesis.onvoiceschanged=lv}catch(e){}
+function speak(txt,delay=0){if(!S.vol||!('speechSynthesis' in window))return;setTimeout(()=>{try{speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt),tl=D().tts;u.lang=tl;
+  u.voice=voices.find(v=>v.lang===tl)||voices.find(v=>v.lang.replace('_','-').startsWith(tl.slice(0,2)))||null;
+  u.rate=.78;u.pitch=1.12;u.volume=S.vol;speechSynthesis.speak(u)}catch(e){}},delay)}
+
+/* ---------- volume ---------- */
+function drawVol(){$('mute').innerHTML=S.vol?SPK_ON:SPK_OFF;
+  $('bars').innerHTML=[1,2,3,4,5].map(i=>`<i class="${S.vol*5>=i-.01?'f':''}" style="height:${6+i*4}px"></i>`).join('')}
+function setVol(v){S.vol=Math.round(Math.max(0,Math.min(1,v))*5)/5;if(S.vol)S.last=S.vol;else try{speechSynthesis.cancel()}catch(e){}drawVol();saveProf();sfx.tick()}
+$('vup').onclick=()=>setVol(S.vol+.2);$('vdown').onclick=()=>setVol(S.vol-.2);
+$('mute').onclick=()=>setVol(S.vol?0:(S.last||.6));
+
+/* ---------- écrans ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  $('top').classList.toggle('on',id!=='setup');
+  $('left').innerHTML=id==='cardv'?`<button class="rb" id="home" aria-label="${esc(U().board)}">${HOME}</button>`:'';
+  if(id==='cardv')$('home').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}board()};
+  $('gear').style.display=id==='board'?'':'none';window.scrollTo(0,0)}
+
+/* setup */
+function drawSetup(){const u=U();document.documentElement.lang=S.lang;
+  $('sTitle').textContent=u.title;$('sSub').textContent=u.sub;$('sLang').textContent=u.lang;$('sName').textContent=u.name;
+  $('name').placeholder=u.ph;$('go').textContent=u.go;document.title=u.title;
+  $('langs').innerHTML=Object.keys(DATA).map(k=>`<button class="lg" data-l="${k}" aria-pressed="${k===S.lang}"><b>${DATA[k].flag}</b>${DATA[k].label}</button>`).join('')}
+$('langs').onclick=e=>{const b=e.target.closest('.lg');if(!b)return;S.lang=b.dataset.l;drawSetup();sfx.pop();speak(U().title)};
+$('name').value=S.name;
+$('go').onclick=()=>{const n=$('name').value.trim();if(!n){$('name').classList.remove('shake');void $('name').offsetWidth;$('name').classList.add('shake');$('name').focus();return}
+  S.name=n;saveProf();loadDone();sfx.pop();board();openTuto(0)};
+$('name').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+
+/* board */
+function nextTodo(){const i=LET().findIndex(l=>!done.has(l.L));return i}
+function board(){const L=LET(),nx=nextTodo();
+  $('hi').textContent=fmt(U().hi);
+  $('grid').innerHTML=L.map((l,i)=>`<button class="tile ${l.v?'v':'c'} ${done.has(l.L)?'d':''} ${i===nx?'nx':''}" data-i="${i}" aria-label="${l.L}">${l.L}${done.has(l.L)?STAR:''}</button>`).join('');
+  const n=L.filter(l=>done.has(l.L)).length;$('pfill').style.width=(n/L.length*100)+'%';$('pnum').innerHTML=STAR+n+' / '+L.length;
+  show('board')}
+$('grid').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;sfx.pop();openCard(+t.dataset.i)};
+
+/* carte */
+const hl=(w,L)=>{const l=L.toLowerCase();return[...w].map(c=>{const lc=c.toLowerCase();
+  const m=L==='Ñ'?lc==='ñ':(lc!=='ñ'&&lc.normalize('NFD')[0]===l);return m?`<em>${esc(c)}</em>`:esc(c)}).join('')};
+function faceHTML(){const it=LET()[S.cur];
+  if(S.step===0)return{cls:it.v?'v':'c',h:`<div class="big"><span class="up">${it.L}</span><span class="lo">${it.L.toLowerCase()}</span></div>`};
+  const x=it.ex[S.step-1];
+  return{cls:it.v?'v':'c',h:`<div class="chip">${it.L} ${it.L.toLowerCase()}</div><div class="emo">${x.e}</div><div class="word">${hl(x.w,it.L)}</div>`}}
+const tints=['#ffffff','#eef6ff','#effbf8','#f3f0ff','#eef6ff'];
+function paint(face){const f=faceHTML(),it=LET()[S.cur];face.className='face '+(face.id==='ff'?'f ':'b ')+f.cls;face.innerHTML=f.h;
+  face.style.background=tints[S.step%tints.length];face.style.setProperty('--hl',it.v?'var(--cv)':'var(--cc)')}
+function flip(){S.rot+=180;const back=(S.rot/180)%2===1;paint(back?$('fb'):$('ff'));$('inner').style.transform=`rotateY(${S.rot}deg)`;sfx.flip()}
+function dots(){const n=LET()[S.cur].ex.length+1;$('dots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<S.step||(i===0&&S.spoken)||i===S.step&&i>0?'f':''}"></i>`).join('');
+  const u=U();$('hintT').textContent=S.step===0&&!S.spoken?u.h0:u.h1;$('repT').textContent=u.rep}
+function openCard(i){S.cur=i;S.step=0;S.spoken=false;S.rot=0;$('inner').style.transition='none';$('inner').style.transform='rotateY(0deg)';
+  paint($('ff'));void $('inner').offsetWidth;$('inner').style.transition='';show('cardv');dots()}
+function sayCurrent(){const it=LET()[S.cur];speak(S.step===0?it.say:it.ex[S.step-1].w)}
+function ring(){const w=$('waves');w.classList.remove('on');void w.offsetWidth;w.classList.add('on')}
+function tapCard(){if(S.busy)return;const it=LET()[S.cur];
+  if(S.step===0&&!S.spoken){S.spoken=true;sfx.pop();speak(it.say);ring();const b=$('card').querySelector('.inner');b.parentElement.classList.remove('pulse');void b.offsetWidth;b.parentElement.classList.add('pulse');dots();return}
+  if(S.step<it.ex.length){S.busy=true;S.step++;flip();speak(it.ex[S.step-1].w,380);dots();setTimeout(()=>S.busy=false,550);return}
+  finishLetter()}
+function finishLetter(){S.busy=true;const it=LET()[S.cur];done.add(it.L);saveDone();
+  sfx.win();burst();speak(fmt(U().bravo));$('hintT').textContent=U().hEnd;
+  setTimeout(()=>{const L=LET();
+    if(S.cur+1>=L.length){S.busy=false;if(L.every(l=>done.has(l.L)))finale();else board();return}
+    S.cur++;S.step=0;S.spoken=false;flip();dots();setTimeout(()=>S.busy=false,550)},1700)}
+$('card').onclick=tapCard;
+$('card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapCard()}};
+$('rep').onclick=()=>{sfx.tick();sayCurrent();ring()};
+function jump(d){if(S.busy)return;const n=LET().length;sfx.tick();openCard((S.cur+d+n)%n)}
+$('prev').onclick=()=>jump(-1);$('next').onclick=()=>jump(1);
+addEventListener('keydown',e=>{if(!$('cardv').classList.contains('on')||document.querySelector('.ov.on'))return;if(e.key==='ArrowLeft')jump(-1);if(e.key==='ArrowRight')jump(1)});
+
+/* étoiles */
+function burst(){const c=$('card').getBoundingClientRect(),cx=c.left+c.width/2,cy=c.top+c.height/2,cols=['#ffc532','#2c5fd6','#0d949b','#6a5ae0','#ff8aa8'];
+  let h='';for(let i=0;i<22;i++){const a=Math.PI*2*i/22,r=140+Math.random()*160;
+  h+=`<svg viewBox="0 0 24 24" style="left:${cx-17}px;top:${cy-17}px;fill:${cols[i%5]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px;--r:${Math.random()*360}deg;animation-delay:${Math.random()*.15}s"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>`}
+  $('fx').innerHTML=h;setTimeout(()=>$('fx').innerHTML='',1900)}
+
+/* tutoriel */
+const ILL=[
+ ()=>`<div class="mini"><i>A</i><i>B</i><i>C</i><i>D</i><i>E</i><i>F</i><span class="hand">👆</span></div>`,
+ ()=>`<div class="row" style="align-items:center"><div class="mc">A</div><span class="snd">)))</span></div>`,
+ ()=>`<div style="perspective:600px"><div class="mc fl" style="position:relative;transform-style:preserve-3d"><span style="backface-visibility:hidden">A</span><span style="position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;transform:rotateY(180deg);font-size:58px">${S.lang==='en'?'🍎':S.lang==='es'?'✈️':'🍍'}</span></div></div>`,
+ ()=>`<div class="stars">${STAR+STAR+STAR}</div>`];
+function openTuto(i){S.tuto=i;const u=U(),last=i===u.t.length-1;$('tuto').classList.add('on');
+  $('tIll').innerHTML=ILL[i]();$('tText').textContent=fmt(u.t[i]);
+  $('tDots').innerHTML=u.t.map((_,k)=>`<i class="${k<=i?'f':''}"></i>`).join('');
+  $('tSkip').textContent=u.skip;$('tSkip').style.display=last?'none':'';$('tNext').textContent=last?u.play:u.next;speak(fmt(u.t[i]),150)}
+$('tNext').onclick=()=>{sfx.pop();S.tuto<U().t.length-1?openTuto(S.tuto+1):closeTuto()};
+$('tSkip').onclick=()=>{sfx.tick();closeTuto()};
+function closeTuto(){$('tuto').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}}
+
+/* fin */
+function finale(){const u=U();$('fTitle').textContent=fmt(u.fT);$('fText').textContent=u.fX;$('fBoard').textContent=u.board;$('fAgain').textContent=u.again;
+  $('fin').classList.add('on');sfx.win();speak(fmt(u.fT)+' '+u.fX,300)}
+$('fBoard').onclick=()=>{$('fin').classList.remove('on');board()};
+$('fAgain').onclick=()=>{$('fin').classList.remove('on');done.clear();saveDone();openCard(0)};
+
+/* espace parent : appui long */
+let ht=null;const tip=t=>{$('tip').textContent=t;$('tip').classList.add('on');clearTimeout(tip.t);tip.t=setTimeout(()=>$('tip').classList.remove('on'),1600)};
+const g=$('gear');
+g.addEventListener('pointerdown',()=>{g.classList.add('hold');ht=setTimeout(()=>{g.classList.remove('hold');openParent()},900)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>g.addEventListener(ev,()=>{if(ht&&g.classList.contains('hold')){tip(U().hold)}clearTimeout(ht);ht=null;g.classList.remove('hold')}));
+g.addEventListener('keydown',e=>{if(e.key==='Enter')openParent()});
+g.onclick=e=>e.preventDefault();
+function openParent(){const u=U();$('pTitle').textContent=u.pT;$('pLang').textContent=u.pLang;$('pTuto').textContent=u.pTuto;$('pReset').textContent=u.pReset;$('pClose').textContent=u.pClose;$('parent').classList.add('on')}
+$('pClose').onclick=()=>$('parent').classList.remove('on');
+$('pLang').onclick=()=>{$('parent').classList.remove('on');drawSetup();$('name').value=S.name;show('setup')};
+$('pTuto').onclick=()=>{$('parent').classList.remove('on');openTuto(0)};
+$('pReset').onclick=()=>{done.clear();saveDone();$('parent').classList.remove('on');board()};
+
+/* démarrage */
+drawVol();drawSetup();
+}
+</script>
+</body>
+</html>
