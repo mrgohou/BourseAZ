@@ -3,8 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Mon ABC</title>
-<meta name="claude:search" content="Jeu d'apprentissage de l'alphabet pour les tout-petits, en français, anglais ou espagnol. L'enfant touche une lettre, entend son nom, puis la carte se retourne sur trois ou quatre mots simples illustrés. Cartes qui se retournent sur fond bleu ciel, étoiles à gagner, tutoriel et réglage du volume. Flashcards ABC façon Montessori.">
+<title>ABC Facile</title>
+<meta name="claude:search" content="Jeu d'apprentissage de l'alphabet pour les tout-petits, en français, anglais ou espagnol. L'enfant touche une lettre, entend son nom et son son, puis la carte se retourne sur trois ou quatre mots illustrés à l'aquarelle, découpés en syllabes. Cartes qui se retournent sur fond bleu ciel, étoiles à gagner, tutoriel, réglage du volume, application installable. Flashcards ABC façon Montessori.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#cdeaf8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ABC Facile">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -102,10 +109,18 @@ input:focus{border-color:var(--teal);outline:none}
 .big .lo{font-size:min(24vw,130px,17svh);opacity:.85}
 .face.v .big{color:var(--cv)}.face.c .big{color:var(--cc)}
 .emo{font-size:min(36vw,200px,26svh);line-height:1.1;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both .25s}
+.pic{width:min(50vw,250px,31svh);aspect-ratio:1;object-fit:contain;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both .25s;border-radius:18px}
+.pron{font-size:min(7vw,30px,4.4svh);font-weight:500;color:#4a5f86}
+.snd{display:inline-flex;align-items:center;gap:6px;font-size:min(6vw,24px,3.8svh);font-weight:600;padding:6px 14px;border-radius:16px;background:#e8f7f7;color:#0a7a80;opacity:0;transform:translateY(6px);transition:.4s}
+.snd.on{opacity:1;transform:none}
+.syl{font-size:min(6.4vw,28px,4.2svh);color:#6a7fa6;letter-spacing:.04em;font-weight:500}
+.syl em{font-style:normal;color:var(--hl)}
+.syl i{font-style:normal;color:#b9c6dd;margin:0 .15em}
+.face.x{background:#fff!important}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 .word{font-size:min(11vw,58px,7.5svh);font-weight:600;letter-spacing:.02em;text-align:center;line-height:1.05}
 .word em{font-style:normal;color:var(--hl)}
-.chip{position:absolute;top:14px;left:14px;font-size:24px;font-weight:600;padding:4px 12px;border-radius:14px;color:#fff;background:var(--hl)}
+.chip{z-index:2;position:absolute;top:14px;left:14px;font-size:24px;font-weight:600;padding:4px 12px;border-radius:14px;color:#fff;background:var(--hl)}
 .pulse{animation:pulse .5s}
 @keyframes pulse{40%{transform:scale(1.12)}}
 .waves{position:absolute;inset:0;pointer-events:none;border-radius:36px}
@@ -133,7 +148,7 @@ input:focus{border-color:var(--teal);outline:none}
 .mc{width:96px;height:128px;border-radius:18px;background:#fff;display:grid;place-items:center;font-size:66px;font-weight:600;color:var(--cv);box-shadow:0 6px 0 #9cc9e2}
 .mc.fl{animation:fl 2.6s ease-in-out infinite}
 @keyframes fl{0%,35%{transform:rotateY(0)}50%,85%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
-.snd{font-size:40px;color:var(--teal);font-weight:700;animation:pulse 1.2s infinite}
+.sw{font-size:40px;color:var(--teal);font-weight:700;animation:pulse 1.2s infinite}
 .stars{display:flex;gap:6px}.stars .star{width:44px;height:44px;animation:pop .5s both}
 .stars .star:nth-child(2){animation-delay:.25s}.stars .star:nth-child(3){animation-delay:.5s}
 .tdots{display:flex;gap:8px}.tdots i{width:12px;height:12px;border-radius:50%;background:var(--soft)}.tdots i.f{background:var(--blue)}
@@ -168,7 +183,7 @@ input:focus{border-color:var(--teal);outline:none}
 <main>
 <section class="screen on" id="setup">
   <div class="logo" aria-hidden="true"><span style="color:#2c5fd6">A</span><span style="color:#d9466c">B</span><span style="color:#0d949b">C</span></div>
-  <h1 id="sTitle">Mon ABC</h1>
+  <h1 id="sTitle">ABC Facile</h1>
   <p class="sub" id="sSub">Les lettres en jouant</p>
   <div class="panel">
     <div class="lab" id="sLang">Choisis la langue</div>
@@ -214,6 +229,8 @@ input:focus{border-color:var(--teal);outline:none}
   <div class="list">
     <button class="cta blue" id="pLang"></button>
     <button class="cta" id="pTuto"></button>
+    <button class="cta blue" id="pInstall" hidden></button>
+    <p id="pIos" class="lab" hidden></p>
     <button class="cta ghost" id="pReset"></button>
     <button class="cta ghost" id="pClose"></button>
   </div>
@@ -228,6 +245,7 @@ input:focus{border-color:var(--teal);outline:none}
 
 <div id="fx"></div>
 
+<script src="data.js"></script>
 <script>
 {
 const STAR='<svg class="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
@@ -235,112 +253,13 @@ const SPK_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const SPK_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 const HOME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>';
 
-/* ---------- Contenu : mots courts, concrets, faciles à dire à 2 ans ---------- */
-const DATA={
-fr:{flag:'🇫🇷',label:'Français',tts:'fr-FR',vowels:'AEIOUY',
-names:'a,bé,cé,dé,eu,èfe,gé,ache,i,ji,ka,èle,ème,ène,o,pé,ku,ère,èsse,té,u,vé,double vé,iks,i grec,zèd',
-words:`A|ananas 🍍|araignée 🕷️|avion ✈️|abeille 🐝
-B|ballon 🎈|banane 🍌|bébé 👶|bateau ⛵
-C|chat 🐱|canard 🦆|cœur ❤️|camion 🚚
-D|dauphin 🐬|dent 🦷|doigt ☝️|dinosaure 🦕
-E|éléphant 🐘|étoile ⭐|escargot 🐌|eau 💧
-F|fleur 🌸|fraise 🍓|feu 🔥|fusée 🚀
-G|gâteau 🎂|girafe 🦒|glace 🍦|gorille 🦍
-H|hibou 🦉|hérisson 🦔|hélicoptère 🚁|hippopotame 🦛
-I|île 🏝️|iguane 🦎|insecte 🐞
-J|jus 🧃|jouet 🧸|jaune 🟡|jeu 🎲
-K|kiwi 🥝|koala 🐨|kangourou 🦘|karaté 🥋
-L|lion 🦁|lune 🌙|lait 🥛|lapin 🐰
-M|maison 🏠|mouton 🐑|main ✋|moto 🏍️
-N|nez 👃|nuage ☁️|nid 🪺|neige ❄️
-O|oiseau 🐦|orange 🍊|œuf 🥚|ours 🐻
-P|pomme 🍎|poisson 🐟|poule 🐔|papillon 🦋
-Q|quatre 4️⃣|quille 🎳|quiche 🥧
-R|robot 🤖|renard 🦊|rose 🌹|raisin 🍇
-S|soleil ☀️|serpent 🐍|singe 🐒|sapin 🎄
-T|tortue 🐢|train 🚂|tomate 🍅|tigre 🐯
-U|un 1️⃣|usine 🏭|univers 🌌
-V|vache 🐄|voiture 🚗|vélo 🚲|violon 🎻
-W|wagon 🚃|wapiti 🦌|kiwi 🥝
-X|taxi 🚕|saxophone 🎷|boxe 🥊
-Y|yoyo 🪀|yeux 👀|yaourt 🥣|yack 🐃
-Z|zèbre 🦓|zéro 0️⃣|zoo 🦁|zigzag ⚡`,
-ui:{title:'Mon ABC',sub:'Les lettres en jouant',lang:'Choisis la langue',name:"Prénom de l'enfant",ph:'Awa',go:"C'est parti !",
-hi:'Bonjour {n} !',rep:'Répéter',h0:'Touche la carte',h1:'Touche encore',hEnd:'Bravo !',
-bravo:'Bravo {n} !',t:["Bonjour {n} ! Touche une lettre pour l'ouvrir.","Touche la carte : tu entends la lettre.","Touche encore : la carte se retourne et montre un mot.","Chaque lettre finie te donne une étoile. On joue ?"],
-skip:'Passer',next:'Suivant',play:'Jouer !',fT:'Bravo {n} !',fX:"Tu as découvert tout l'alphabet.",again:'Recommencer',board:'Les lettres',
-pT:'Espace parent',pLang:'Changer langue ou prénom',pTuto:'Revoir le tutoriel',pReset:'Effacer les étoiles',pClose:'Fermer',hold:'Maintiens appuyé pour ouvrir'}},
-en:{flag:'🇬🇧',label:'English',tts:'en-US',vowels:'AEIOU',
-names:'A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,double you,X,Y,zee',
-words:`A|apple 🍎|ant 🐜|airplane ✈️|alligator 🐊
-B|ball 🏀|banana 🍌|bee 🐝|baby 👶
-C|cat 🐱|car 🚗|cake 🎂|cow 🐄
-D|dog 🐶|duck 🦆|drum 🥁|door 🚪
-E|egg 🥚|elephant 🐘|ear 👂
-F|fish 🐟|frog 🐸|flower 🌸|fire 🔥
-G|goat 🐐|grapes 🍇|gift 🎁|guitar 🎸
-H|hat 🎩|horse 🐴|house 🏠|heart ❤️
-I|ice cream 🍦|insect 🐞|island 🏝️
-J|juice 🧃|jellyfish 🪼|jeans 👖
-K|kite 🪁|key 🔑|kiwi 🥝|koala 🐨
-L|lion 🦁|leaf 🍃|lemon 🍋|lamp 💡
-M|moon 🌙|milk 🥛|mouse 🐭|monkey 🐒
-N|nose 👃|nest 🪺|nut 🥜|night 🌃
-O|orange 🍊|owl 🦉|octopus 🐙|ox 🐂
-P|pig 🐷|pizza 🍕|panda 🐼|pear 🍐
-Q|queen 👸|question ❓|quiet 🤫
-R|rabbit 🐰|rain 🌧️|robot 🤖|rose 🌹
-S|sun ☀️|star ⭐|sock 🧦|snake 🐍
-T|tree 🌳|train 🚂|turtle 🐢|tiger 🐯
-U|umbrella ☂️|up ⬆️|unicorn 🦄
-V|van 🚐|violin 🎻|volcano 🌋|vase 🏺
-W|whale 🐳|water 💧|watch ⌚|worm 🪱
-X|box 📦|fox 🦊|x-ray 🩻
-Y|yo-yo 🪀|yellow 🟡|yak 🐃|yarn 🧶
-Z|zebra 🦓|zoo 🦁|zero 0️⃣|zipper 🤐`,
-ui:{title:'My ABC',sub:'Letters through play',lang:'Choose the language',name:"Child's first name",ph:'Awa',go:"Let's go!",
-hi:'Hello {n}!',rep:'Again',h0:'Tap the card',h1:'Tap again',hEnd:'Well done!',
-bravo:'Well done {n}!',t:["Hello {n}! Tap a letter to open it.","Tap the card to hear the letter.","Tap again: the card flips and shows a word.","Each letter you finish gives you a star. Let's play!"],
-skip:'Skip',next:'Next',play:'Play!',fT:'Well done {n}!',fX:'You discovered the whole alphabet.',again:'Play again',board:'Letters',
-pT:'Grown-ups corner',pLang:'Change language or name',pTuto:'Show the tutorial',pReset:'Clear the stars',pClose:'Close',hold:'Press and hold to open'}},
-es:{flag:'🇪🇸',label:'Español',tts:'es-ES',vowels:'AEIOU',
-names:'a,be,ce,de,e,efe,ge,hache,i,jota,ka,ele,eme,ene,eñe,o,pe,cu,erre,ese,te,u,uve,uve doble,equis,ye,zeta',
-words:`A|avión ✈️|abeja 🐝|árbol 🌳|agua 💧
-B|bebé 👶|barco ⛵|ballena 🐳|boca 👄
-C|casa 🏠|cama 🛏️|coche 🚗|conejo 🐰
-D|dedo ☝️|dado 🎲|delfín 🐬|diente 🦷
-E|elefante 🐘|estrella ⭐|erizo 🦔|escoba 🧹
-F|flor 🌸|foca 🦭|fresa 🍓|fuego 🔥
-G|gato 🐱|gallo 🐓|globo 🎈|galleta 🍪
-H|helado 🍦|huevo 🥚|hoja 🍃|hormiga 🐜
-I|isla 🏝️|iguana 🦎|imán 🧲|insecto 🐞
-J|jirafa 🦒|jugo 🧃|juguete 🧸|jabón 🧼
-K|kiwi 🥝|koala 🐨|kárate 🥋
-L|luna 🌙|león 🦁|leche 🥛|libro 📖
-M|mamá 👩|mano ✋|manzana 🍎|mono 🐒
-N|nube ☁️|nariz 👃|nido 🪺|naranja 🍊
-Ñ|ñu 🐃|niño 👦|piña 🍍|araña 🕷️
-O|oso 🐻|oveja 🐑|ojo 👁️|ola 🌊
-P|pato 🦆|perro 🐶|pez 🐟|pelota ⚽
-Q|queso 🧀|quince 1️⃣5️⃣|mosquito 🦟
-R|ratón 🐭|rana 🐸|rosa 🌹|reloj ⏰
-S|sol ☀️|silla 🪑|serpiente 🐍|sandía 🍉
-T|tortuga 🐢|tren 🚂|tomate 🍅|taza ☕
-U|uva 🍇|uno 1️⃣|uña 💅|unicornio 🦄
-V|vaca 🐄|vaso 🥛|ventana 🪟|violín 🎻
-W|wafle 🧇|wifi 📶|sándwich 🥪
-X|taxi 🚕|saxofón 🎷|xilófono 🎶
-Y|yoyo 🪀|yate 🛥️|yogur 🥣
-Z|zapato 👟|zorro 🦊|zanahoria 🥕`,
-ui:{title:'Mi ABC',sub:'Las letras jugando',lang:'Elige el idioma',name:'Nombre del niño o la niña',ph:'Awa',go:'¡Vamos!',
-hi:'¡Hola {n}!',rep:'Repetir',h0:'Toca la tarjeta',h1:'Toca otra vez',hEnd:'¡Muy bien!',
-bravo:'¡Muy bien {n}!',t:["¡Hola {n}! Toca una letra para abrirla.","Toca la tarjeta: escuchas la letra.","Toca otra vez: la tarjeta gira y muestra una palabra.","Cada letra terminada te da una estrella. ¿Jugamos?"],
-skip:'Saltar',next:'Siguiente',play:'¡Jugar!',fT:'¡Muy bien {n}!',fX:'Descubriste todo el abecedario.',again:'Otra vez',board:'Letras',
-pT:'Espacio para padres',pLang:'Cambiar idioma o nombre',pTuto:'Ver el tutorial',pReset:'Borrar las estrellas',pClose:'Cerrar',hold:'Mantén pulsado para abrir'}}
-};
-for(const k in DATA){const d=DATA[k],nm=d.names.split(',');
-  d.letters=d.words.trim().split('\n').map((ln,i)=>{const p=ln.split('|');return{L:p[0],say:nm[i]||p[0],v:d.vowels.includes(p[0]),
-    ex:p.slice(1).map(s=>{const j=s.lastIndexOf(' ');return{w:s.slice(0,j),e:s.slice(j+1)}})}})}
+/* ---------- Contenu (data.js) ---------- */
+const DATA=window.ABC_DATA, EMO=window.ABC_EMOJI||{};
+for(const k in DATA){const d=DATA[k];
+  d.letters=d.letters.trim().split('\n').map(ln=>{const p=ln.split('|');
+    const l={L:p[0],pron:p[1],say:p[2],snd:p[3],sndTxt:p[4],v:d.vowels.includes(p[0]),
+      ex:p.slice(5).map(s=>{const [w,img]=s.split(':');return{syl:w.split('-'),w:w.replace(/-/g,''),img}})};
+    l.talk=d.sound(l);l.sndLabel=d.soundLabel(l);return l})}
 
 /* ---------- état ---------- */
 const $=id=>document.getElementById(id);
@@ -407,10 +326,11 @@ $('grid').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;sfx.pop();o
 /* carte */
 const hl=(w,L)=>{const l=L.toLowerCase();return[...w].map(c=>{const lc=c.toLowerCase();
   const m=L==='Ñ'?lc==='ñ':(lc!=='ñ'&&lc.normalize('NFD')[0]===l);return m?`<em>${esc(c)}</em>`:esc(c)}).join('')};
-function faceHTML(){const it=LET()[S.cur];
-  if(S.step===0)return{cls:it.v?'v':'c',h:`<div class="big"><span class="up">${it.L}</span><span class="lo">${it.L.toLowerCase()}</span></div>`};
-  const x=it.ex[S.step-1];
-  return{cls:it.v?'v':'c',h:`<div class="chip">${it.L} ${it.L.toLowerCase()}</div><div class="emo">${x.e}</div><div class="word">${hl(x.w,it.L)}</div>`}}
+function faceHTML(){const it=LET()[S.cur],c=it.v?'v':'c';
+  if(S.step===0)return{cls:c,h:`<div class="big"><span class="up">${it.L}</span><span class="lo">${it.L.toLowerCase()}</span></div><div class="pron">[ ${esc(it.pron)} ]</div><div class="snd ${S.spoken?'on':''}">${esc(it.sndLabel)}</div>`};
+  const x=it.ex[S.step-1],e=EMO[x.img]||'⭐';
+  const syl=x.syl.length>1?`<div class="syl">${x.syl.map(s=>hl(s,it.L)).join('<i>·</i>')}</div>`:'';
+  return{cls:c+' x',h:`<div class="chip">${it.L} ${it.L.toLowerCase()}</div><img class="pic" src="img/${x.img}.webp" alt="${esc(x.w)}" data-e="${e}" onerror="this.outerHTML='<div class=emo>'+this.dataset.e+'</div>'"><div class="word">${hl(x.w,it.L)}</div>${syl}`}}
 const tints=['#ffffff','#eef6ff','#effbf8','#f3f0ff','#eef6ff'];
 function paint(face){const f=faceHTML(),it=LET()[S.cur];face.className='face '+(face.id==='ff'?'f ':'b ')+f.cls;face.innerHTML=f.h;
   face.style.background=tints[S.step%tints.length];face.style.setProperty('--hl',it.v?'var(--cv)':'var(--cc)')}
@@ -418,11 +338,15 @@ function flip(){S.rot+=180;const back=(S.rot/180)%2===1;paint(back?$('fb'):$('ff
 function dots(){const n=LET()[S.cur].ex.length+1;$('dots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<S.step||(i===0&&S.spoken)||i===S.step&&i>0?'f':''}"></i>`).join('');
   const u=U();$('hintT').textContent=S.step===0&&!S.spoken?u.h0:u.h1;$('repT').textContent=u.rep}
 function openCard(i){S.cur=i;S.step=0;S.spoken=false;S.rot=0;$('inner').style.transition='none';$('inner').style.transform='rotateY(0deg)';
-  paint($('ff'));void $('inner').offsetWidth;$('inner').style.transition='';show('cardv');dots()}
-function sayCurrent(){const it=LET()[S.cur];speak(S.step===0?it.say:it.ex[S.step-1].w)}
+  LET()[i].ex.forEach(x=>{const im=new Image();im.src='img/'+x.img+'.webp'});paint($('ff'));void $('inner').offsetWidth;$('inner').style.transition='';show('cardv');dots()}
+const visible=()=>(S.rot/180)%2===1?$('fb'):$('ff');
+/* Répéter : la lettre et son son, ou le mot syllabe par syllabe puis en entier */
+function sayCurrent(){const it=LET()[S.cur];if(S.step===0){speak(it.talk);return}
+  const x=it.ex[S.step-1];speak(x.syl.length>1?x.syl.join(' ... ')+' ... '+x.w:x.w)}
 function ring(){const w=$('waves');w.classList.remove('on');void w.offsetWidth;w.classList.add('on')}
 function tapCard(){if(S.busy)return;const it=LET()[S.cur];
-  if(S.step===0&&!S.spoken){S.spoken=true;sfx.pop();speak(it.say);ring();const b=$('card').querySelector('.inner');b.parentElement.classList.remove('pulse');void b.offsetWidth;b.parentElement.classList.add('pulse');dots();return}
+  if(S.step===0&&!S.spoken){S.spoken=true;sfx.pop();speak(it.talk);ring();visible().querySelector('.snd')?.classList.add('on');
+    const c=$('card');c.classList.remove('pulse');void c.offsetWidth;c.classList.add('pulse');dots();return}
   if(S.step<it.ex.length){S.busy=true;S.step++;flip();speak(it.ex[S.step-1].w,380);dots();setTimeout(()=>S.busy=false,550);return}
   finishLetter()}
 function finishLetter(){S.busy=true;const it=LET()[S.cur];done.add(it.L);saveDone();
@@ -446,8 +370,8 @@ function burst(){const c=$('card').getBoundingClientRect(),cx=c.left+c.width/2,c
 /* tutoriel */
 const ILL=[
  ()=>`<div class="mini"><i>A</i><i>B</i><i>C</i><i>D</i><i>E</i><i>F</i><span class="hand">👆</span></div>`,
- ()=>`<div class="row" style="align-items:center"><div class="mc">A</div><span class="snd">)))</span></div>`,
- ()=>`<div style="perspective:600px"><div class="mc fl" style="position:relative;transform-style:preserve-3d"><span style="backface-visibility:hidden">A</span><span style="position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;transform:rotateY(180deg);font-size:58px">${S.lang==='en'?'🍎':S.lang==='es'?'✈️':'🍍'}</span></div></div>`,
+ ()=>`<div class="row" style="align-items:center"><div class="mc">A</div><span class="sw">)))</span></div>`,
+ ()=>`<div style="perspective:600px"><div class="mc fl" style="position:relative;transform-style:preserve-3d"><span style="backface-visibility:hidden">A</span><span style="position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;transform:rotateY(180deg);background:#fff;border-radius:18px"><img src="img/${S.lang==='en'?'apple':S.lang==='es'?'airplane':'pineapple'}.webp" alt="" style="width:80px"></span></div></div>`,
  ()=>`<div class="stars">${STAR+STAR+STAR}</div>`];
 function openTuto(i){S.tuto=i;const u=U(),last=i===u.t.length-1;$('tuto').classList.add('on');
   $('tIll').innerHTML=ILL[i]();$('tText').textContent=fmt(u.t[i]);
@@ -470,11 +394,20 @@ g.addEventListener('pointerdown',()=>{g.classList.add('hold');ht=setTimeout(()=>
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>g.addEventListener(ev,()=>{if(ht&&g.classList.contains('hold')){tip(U().hold)}clearTimeout(ht);ht=null;g.classList.remove('hold')}));
 g.addEventListener('keydown',e=>{if(e.key==='Enter')openParent()});
 g.onclick=e=>e.preventDefault();
-function openParent(){const u=U();$('pTitle').textContent=u.pT;$('pLang').textContent=u.pLang;$('pTuto').textContent=u.pTuto;$('pReset').textContent=u.pReset;$('pClose').textContent=u.pClose;$('parent').classList.add('on')}
+function openParent(){const u=U();$('pTitle').textContent=u.pT;$('pLang').textContent=u.pLang;$('pTuto').textContent=u.pTuto;$('pReset').textContent=u.pReset;$('pClose').textContent=u.pClose;drawInstall();$('parent').classList.add('on')}
 $('pClose').onclick=()=>$('parent').classList.remove('on');
 $('pLang').onclick=()=>{$('parent').classList.remove('on');drawSetup();$('name').value=S.name;show('setup')};
 $('pTuto').onclick=()=>{$('parent').classList.remove('on');openTuto(0)};
 $('pReset').onclick=()=>{done.clear();saveDone();$('parent').classList.remove('on');board()};
+
+/* application installable */
+let deferred=null;const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+function drawInstall(){const u=U();$('pInstall').textContent=u.install;$('pIos').textContent=u.installIos;
+  $('pInstall').hidden=standalone()||!deferred;$('pIos').hidden=standalone()||!isIos}
+$('pInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;drawInstall()};
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 
 /* démarrage */
 drawVol();drawSetup();
