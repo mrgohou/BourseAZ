@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ABC Facile</string>
+    <string name="title_activity_main">ABC Facile</string>
+    <string name="package_name">com.sawagroup.abcfacile</string>
+    <string name="custom_url_scheme">com.sawagroup.abcfacile</string>
+</resources>

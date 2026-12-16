@@ -284,15 +284,21 @@ function tone(f,t0,dur,type='sine',g=.25){if(!S.vol)return;try{AC=AC||new (windo
 const sfx={pop:()=>{tone(620,0,.15);tone(930,.06,.15)},flip:()=>{tone(440,0,.12,'triangle',.18);tone(660,.08,.14,'triangle',.18)},
   win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.35,'triangle',.22)),tick:()=>tone(880,0,.08,'sine',.12)};
 let voices=[];const lv=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};lv();try{speechSynthesis.onvoiceschanged=lv}catch(e){}
-function speak(txt,delay=0){if(!S.vol||!('speechSynthesis' in window))return;setTimeout(()=>{try{speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(txt),tl=D().tts;u.lang=tl;
+/* Voix : moteur natif dans l'appli mobile (la WebView Android n'a pas de synthèse vocale), navigateur sinon */
+const CAP=window.Capacitor,NATIVE=!!CAP?.isNativePlatform?.(),TTS=NATIVE?CAP.Plugins.TextToSpeech:null;
+let sayT=null;
+function hush(){clearTimeout(sayT);try{TTS?TTS.stop():speechSynthesis.cancel()}catch(e){}}
+function speak(txt,delay=0){if(!S.vol)return;hush();sayT=setTimeout(()=>{const tl=D().tts;
+  if(TTS){TTS.speak({text:txt,lang:tl,rate:.85,pitch:1.12,volume:S.vol,category:'playback'}).catch(()=>{});return}
+  if(!('speechSynthesis' in window))return;
+  try{const u=new SpeechSynthesisUtterance(txt);u.lang=tl;
   u.voice=voices.find(v=>v.lang===tl)||voices.find(v=>v.lang.replace('_','-').startsWith(tl.slice(0,2)))||null;
   u.rate=.78;u.pitch=1.12;u.volume=S.vol;speechSynthesis.speak(u)}catch(e){}},delay)}
 
 /* ---------- volume ---------- */
 function drawVol(){$('mute').innerHTML=S.vol?SPK_ON:SPK_OFF;
   $('bars').innerHTML=[1,2,3,4,5].map(i=>`<i class="${S.vol*5>=i-.01?'f':''}" style="height:${6+i*4}px"></i>`).join('')}
-function setVol(v){S.vol=Math.round(Math.max(0,Math.min(1,v))*5)/5;if(S.vol)S.last=S.vol;else try{speechSynthesis.cancel()}catch(e){}drawVol();saveProf();sfx.tick()}
+function setVol(v){S.vol=Math.round(Math.max(0,Math.min(1,v))*5)/5;if(S.vol)S.last=S.vol;else hush();drawVol();saveProf();sfx.tick()}
 $('vup').onclick=()=>setVol(S.vol+.2);$('vdown').onclick=()=>setVol(S.vol-.2);
 $('mute').onclick=()=>setVol(S.vol?0:(S.last||.6));
 
@@ -300,7 +306,7 @@ $('mute').onclick=()=>setVol(S.vol?0:(S.last||.6));
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   $('top').classList.toggle('on',id!=='setup');
   $('left').innerHTML=id==='cardv'?`<button class="rb" id="home" aria-label="${esc(U().board)}">${HOME}</button>`:'';
-  if(id==='cardv')$('home').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}board()};
+  if(id==='cardv')$('home').onclick=()=>{hush();board()};
   $('gear').style.display=id==='board'?'':'none';window.scrollTo(0,0)}
 
 /* setup */
@@ -379,7 +385,7 @@ function openTuto(i){S.tuto=i;const u=U(),last=i===u.t.length-1;$('tuto').classL
   $('tSkip').textContent=u.skip;$('tSkip').style.display=last?'none':'';$('tNext').textContent=last?u.play:u.next;speak(fmt(u.t[i]),150)}
 $('tNext').onclick=()=>{sfx.pop();S.tuto<U().t.length-1?openTuto(S.tuto+1):closeTuto()};
 $('tSkip').onclick=()=>{sfx.tick();closeTuto()};
-function closeTuto(){$('tuto').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}}
+function closeTuto(){$('tuto').classList.remove('on');hush()}
 
 /* fin */
 function finale(){const u=U();$('fTitle').textContent=fmt(u.fT);$('fText').textContent=u.fX;$('fBoard').textContent=u.board;$('fAgain').textContent=u.again;
@@ -405,9 +411,16 @@ let deferred=null;const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!wi
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 function drawInstall(){const u=U();$('pInstall').textContent=u.install;$('pIos').textContent=u.installIos;
-  $('pInstall').hidden=standalone()||!deferred;$('pIos').hidden=standalone()||!isIos}
+  $('pInstall').hidden=NATIVE||standalone()||!deferred;$('pIos').hidden=NATIVE||standalone()||!isIos}
 $('pInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;drawInstall()};
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+if(!NATIVE&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+
+/* bouton retour Android */
+if(NATIVE&&CAP.Plugins.App)CAP.Plugins.App.addListener('backButton',()=>{const o=document.querySelector('.ov.on');
+  if(o){o.classList.remove('on');hush();return}
+  if($('cardv').classList.contains('on')){hush();board();return}
+  if($('board').classList.contains('on')){drawSetup();$('name').value=S.name;show('setup');return}
+  CAP.Plugins.App.exitApp()});
 
 /* démarrage */
 drawVol();drawSetup();

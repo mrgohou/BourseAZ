@@ -1,0 +1,11 @@
+{
+  "appId": "com.sawagroup.abcfacile",
+  "appName": "ABC Facile",
+  "webDir": "www",
+  "backgroundColor": "#cdeaf8",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#cdeaf8", "showSpinner": false, "androidScaleType": "CENTER_INSIDE" },
+    "StatusBar": { "backgroundColor": "#cdeaf8", "style": "LIGHT", "overlaysWebView": false }
+  }
+}
