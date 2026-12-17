@@ -22,7 +22,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
+          cache: gradle
+          cache-dependency-path: |
+            abc-flashcards/android/**/*.gradle*
+            abc-flashcards/android/gradle/wrapper/gradle-wrapper.properties
       - run: npm ci
       - run: npx cap sync android
       - name: Build debug APK
